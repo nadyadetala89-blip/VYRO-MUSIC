@@ -1,0 +1,9 @@
+{
+  "name": "VYRO Music",
+  "short_name": "VYRO Music",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0915",
+  "theme_color": "#100b1d",
+  "description": "Music discovery across Spotify and SoundCloud."
+}
