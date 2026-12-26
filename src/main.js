@@ -115,7 +115,7 @@ async function searchTracks(query) {
   results.innerHTML = '<div class="loader"></div><p>Ищем треки в каталоге Apple Music…</p>';
   addHistory(query);
   renderSourceLinks(query);
-  const term = explicitToggle.checked ? `${query} explicit` : query;
+  const term = query;
   try {
     const url = new URL("https://itunes.apple.com/search");
     url.search = new URLSearchParams({ term, media: "music", entity: "song", limit: "30", country: "us" });
