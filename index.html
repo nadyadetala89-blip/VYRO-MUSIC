@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#100b1d" />
-    <meta name="description" content="VYRO Music brings your music discovery together." />
+    <meta name="description" content="VYRO Music — единый поиск музыки, история, избранное и предпрослушивание." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/style.css" />
     <title>VYRO Music</title>
@@ -19,21 +19,33 @@
         <section class="hero">
           <div class="eyebrow"><span class="eyebrow-line"></span> DISCOVER WITHOUT LIMITS</div>
           <h1>Find your next<br /><span>favorite sound.</span></h1>
-          <p class="hero-copy">Search across Spotify and SoundCloud from one place.</p>
+          <p class="hero-copy">Ищи музыку в нескольких каталогах из одного места.</p>
           <form id="search-form" class="searchbar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search-input" type="search" placeholder="Tracks, artists, albums..." autocomplete="off" />
-            <button type="submit">Search <span>↗</span></button>
+            <input id="search-input" type="search" placeholder="Трек, исполнитель или альбом..." autocomplete="off" />
+            <button type="submit">Найти <span>↗</span></button>
           </form>
+          <label class="explicit-toggle"><input id="explicit-toggle" type="checkbox" checked /><span class="toggle-ui"></span><span>Искать версии без цензуры (Explicit)</span></label>
           <div class="provider-row">
-            <span class="provider-label">SEARCHING</span>
+            <span class="provider-label">SOURCES</span>
+            <span class="provider apple"><i></i> Apple Music</span>
             <span class="provider spotify"><i></i> Spotify</span>
             <span class="provider soundcloud"><i></i> SoundCloud</span>
+            <span class="provider youtube"><i></i> YouTube</span>
           </div>
         </section>
+        <nav class="tabs" aria-label="Music library">
+          <button class="tab active" data-view="discover">Обзор</button>
+          <button class="tab" data-view="history">История <span id="history-count">0</span></button>
+          <button class="tab" data-view="favorites">Избранное <span id="favorites-count">0</span></button>
+        </nav>
         <section class="results-section" aria-live="polite">
-          <div class="section-heading"><div><span class="eyebrow">YOUR DISCOVERY SPACE</span><h2 id="results-title">Ready when you are</h2></div><span class="result-count" id="result-count"></span></div>
-          <div id="results" class="empty-state"><div class="empty-orbit"><span>♫</span></div><h3>Something good starts here.</h3><p>Enter a track, artist, or album above to begin exploring.</p></div>
+          <div class="section-heading"><div><span class="eyebrow" id="section-eyebrow">YOUR DISCOVERY SPACE</span><h2 id="results-title">Готов к поиску</h2></div><button id="clear-history" class="text-button hidden" type="button">Очистить историю</button></div>
+          <div id="results" class="empty-state"><div class="empty-orbit"><span>♫</span></div><h3>Твоя следующая любимая песня начинается здесь.</h3><p>Введи название трека или имя исполнителя.</p></div>
+        </section>
+        <section class="source-panel">
+          <div><span class="eyebrow">MORE PLACES TO LISTEN</span><h2>Другие музыкальные площадки</h2><p>Открой поиск по тому же запросу в оригинальном сервисе.</p></div>
+          <div class="source-links" id="source-links"></div>
         </section>
       </main>
       <footer><span>VYRO MUSIC</span><span>Independent music discovery</span></footer>
