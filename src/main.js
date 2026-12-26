@@ -109,7 +109,8 @@ function showLyrics(track) {
     content.innerHTML = "<strong>Текст пока не найден</strong><p>Для этой записи каталог не предоставил текст. Попробуй оригинальную версию трека или другой вариант названия.</p>";
   });
 }
-\nfunction renderTracks(tracks) {
+
+function renderTracks(tracks) {
   currentTracks = tracks;
   if (!tracks.length) {
     showEmpty("Ничего не найдено", "Попробуй другое название или открой поиск в одном из музыкальных сервисов.");
@@ -130,7 +131,8 @@ function showLyrics(track) {
     `;
     const openLink = card.querySelector(".open-track");
     if (openLink) openLink.href = track.trackViewUrl || track.collectionViewUrl || "#";
-    card.querySelector(".favorite-button").addEventListener("click", () => toggleFavorite(track));\n    card.querySelector(".lyrics-button").addEventListener("click", () => showLyrics(track));
+    card.querySelector(".favorite-button").addEventListener("click", () => toggleFavorite(track));
+    card.querySelector(".lyrics-button").addEventListener("click", () => showLyrics(track));
     const playButton = card.querySelector(".preview-button");
     if (playButton) playButton.addEventListener("click", () => {
       if (activeAudio?.src === track.previewUrl && !activeAudio.paused) { activeAudio.pause(); playButton.textContent = "▶"; return; }
@@ -222,5 +224,5 @@ renderSourceLinks();
 updateCounts();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
 }
