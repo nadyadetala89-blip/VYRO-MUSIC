@@ -1,9 +1,28 @@
 {
   "name": "VYRO Music",
-  "short_name": "VYRO Music",
-  "start_url": "/",
+  "short_name": "VYRO",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0915",
-  "theme_color": "#100b1d",
-  "description": "Music discovery across Spotify and SoundCloud."
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0b0615",
+  "theme_color": "#170b2c",
+  "description": "VYRO Music — поиск музыки, избранное и история в одном месте.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "music",
+    "entertainment"
+  ]
 }
