@@ -42,6 +42,7 @@ async function showLyrics(t){const d=document.createElement("dialog");d.classNam
 form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(q)searchTracks(q)});
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>b.dataset.view==="history"?renderHistory():b.dataset.view==="favorites"?renderFavorites():(setView("discover"),title.textContent="Открой для себя музыку",eyebrow.textContent="ТВОЯ МУЗЫКАЛЬНАЯ ВСЕЛЕННАЯ",clearHistory.classList.add("hidden"),empty("С чего начнём?","Введи название песни или имя исполнителя в поиск выше."))));
 document.querySelector("[data-focus-search]").addEventListener("click",()=>input.focus());
+document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{const q=b.dataset.query;input.value=q;searchTracks(q)}));
 $("#clear-history").addEventListener("click",()=>{write(STORE.history,[]);renderHistory()});
 input.addEventListener("input",()=>renderLinks(input.value.trim()));
 $("#play-toggle").addEventListener("click",()=>{if(!audio){if(activeTrack)playTrack(activeTrack);return}if(audio.paused){audio.play().then(()=>$("#play-toggle").textContent="Ⅱ")}else{audio.pause();$("#play-toggle").textContent="▶"}});
