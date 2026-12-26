@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#100b1d" />
+    <meta name="description" content="VYRO Music brings your music discovery together." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>VYRO Music</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="VYRO Music home"><span class="brand-mark">V</span><span>VYRO<span class="brand-light"> MUSIC</span></span></a>
+        <div class="topbar-right"><span class="status-dot"></span><span class="status-label">Your sound, in one place</span></div>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="eyebrow"><span class="eyebrow-line"></span> DISCOVER WITHOUT LIMITS</div>
+          <h1>Find your next<br /><span>favorite sound.</span></h1>
+          <p class="hero-copy">Search across Spotify and SoundCloud from one place.</p>
+          <form id="search-form" class="searchbar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+            <input id="search-input" type="search" placeholder="Tracks, artists, albums..." autocomplete="off" />
+            <button type="submit">Search <span>↗</span></button>
+          </form>
+          <div class="provider-row">
+            <span class="provider-label">SEARCHING</span>
+            <span class="provider spotify"><i></i> Spotify</span>
+            <span class="provider soundcloud"><i></i> SoundCloud</span>
+          </div>
+        </section>
+        <section class="results-section" aria-live="polite">
+          <div class="section-heading"><div><span class="eyebrow">YOUR DISCOVERY SPACE</span><h2 id="results-title">Ready when you are</h2></div><span class="result-count" id="result-count"></span></div>
+          <div id="results" class="empty-state"><div class="empty-orbit"><span>♫</span></div><h3>Something good starts here.</h3><p>Enter a track, artist, or album above to begin exploring.</p></div>
+        </section>
+      </main>
+      <footer><span>VYRO MUSIC</span><span>Independent music discovery</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
