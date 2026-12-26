@@ -71,7 +71,45 @@ function toggleFavorite(track) {
 function stopActiveAudio() {
   if (activeAudio) { activeAudio.pause(); activeAudio = null; }
 }
-function renderTracks(tracks) {
+
+async function fetchLyrics(track) {
+  const title = track.trackName || "";
+  const artist = track.artistName || "";
+  const response = await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent(artist)}`);
+  if (!response.ok) throw new Error("Lyrics unavailable");
+  const data = await response.json();
+  if (!data.plainLyrics && !data.syncedLyrics) throw new Error("Lyrics unavailable");
+  return data;
+}
+function showLyrics(track) {
+  const modal = document.createElement("dialog");
+  modal.className = "lyrics-dialog";
+  modal.innerHTML = `<div class="lyrics-head"><div><span class="eyebrow">VYRO LYRICS</span><h2>${escapeText(track.trackName || "Lyrics")}</h2><p>${escapeText(track.artistName || "")}</p></div><button class="lyrics-close" type="button" aria-label="Close">×</button></div><div class="lyrics-content"><div class="loader"></div><p>Ищем текст песни…</p></div><small class="lyrics-source">Текст предоставляется внешним каталогом, если доступен.</small>`;
+  document.body.append(modal);
+  modal.querySelector(".lyrics-close").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
+  modal.addEventListener("close", () => modal.remove(), { once: true });
+  modal.showModal();
+  fetchLyrics(track).then(data => {
+    const content = modal.querySelector(".lyrics-content");
+    content.className = "lyrics-content";
+    const text = data.plainLyrics || data.syncedLyrics?.replace(/^\[\d{2}:\d{2}\.\d{2,3}\]\s?/gm, "") || "";
+    const pre = document.createElement("pre");
+    pre.textContent = text;
+    content.replaceChildren(pre);
+    if (data.syncedLyrics) {
+      const note = document.createElement("p");
+      note.className = "lyrics-sync-note";
+      note.textContent = "Доступен синхронизированный текст. Построчная подсветка появится в следующей версии плеера.";
+      content.append(note);
+    }
+  }).catch(() => {
+    const content = modal.querySelector(".lyrics-content");
+    content.className = "lyrics-content lyrics-unavailable";
+    content.innerHTML = "<strong>Текст пока не найден</strong><p>Для этой записи каталог не предоставил текст. Попробуй оригинальную версию трека или другой вариант названия.</p>";
+  });
+}
+\nfunction renderTracks(tracks) {
   currentTracks = tracks;
   if (!tracks.length) {
     showEmpty("Ничего не найдено", "Попробуй другое название или открой поиск в одном из музыкальных сервисов.");
@@ -87,12 +125,12 @@ function renderTracks(tracks) {
     card.innerHTML = `
       <img class="track-art" src="${escapeText(artwork)}" alt="" loading="lazy" />
       <div class="track-info"><strong>${escapeText(track.trackName || "Unknown track")}</strong><span>${escapeText(track.artistName || "Unknown artist")}</span><small>${escapeText(track.collectionName || "Single")} · ${explicit ? "Explicit" : "Standard"}</small></div>
-      <button class="favorite-button ${isFavorite(track) ? "saved" : ""}" type="button" aria-label="Toggle favorite">${isFavorite(track) ? "♥" : "♡"}</button>
+      <button class="lyrics-button" type="button" aria-label="Show lyrics">Lyrics</button><button class="favorite-button ${isFavorite(track) ? "saved" : ""}" type="button" aria-label="Toggle favorite">${isFavorite(track) ? "♥" : "♡"}</button>
       ${track.previewUrl ? '<button class="preview-button" type="button">▶</button>' : '<a class="open-track" target="_blank" rel="noopener noreferrer">↗</a>'}
     `;
     const openLink = card.querySelector(".open-track");
     if (openLink) openLink.href = track.trackViewUrl || track.collectionViewUrl || "#";
-    card.querySelector(".favorite-button").addEventListener("click", () => toggleFavorite(track));
+    card.querySelector(".favorite-button").addEventListener("click", () => toggleFavorite(track));\n    card.querySelector(".lyrics-button").addEventListener("click", () => showLyrics(track));
     const playButton = card.querySelector(".preview-button");
     if (playButton) playButton.addEventListener("click", () => {
       if (activeAudio?.src === track.previewUrl && !activeAudio.paused) { activeAudio.pause(); playButton.textContent = "▶"; return; }
