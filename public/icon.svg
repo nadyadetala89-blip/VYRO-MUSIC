@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c168c"/><stop offset=".48" stop-color="#17072f"/><stop offset="1" stop-color="#080511"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".82"/><stop offset=".22" stop-color="#d9b8ff" stop-opacity=".28"/><stop offset=".62" stop-color="#8e35ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".46"/></linearGradient>
+ <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d9b7ff"/><stop offset="1" stop-color="#8e35ff"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="clip"><rect x="22" y="22" width="468" height="468" rx="112"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<g clip-path="url(#clip)">
+ <path d="M-25 115 Q110 -30 250 65 T555 42 V-20 H-20Z" fill="#9d45ff" opacity=".42"/>
+ <path d="M-20 440 Q120 335 255 420 T550 385 V540 H-20Z" fill="#7e2aff" opacity=".3"/>
+ <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#glass)" stroke="#e8ceff" stroke-opacity=".72" stroke-width="4"/>
+ <rect x="34" y="34" width="444" height="444" rx="98" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+ <path d="M64 112 Q180 32 320 66" fill="none" stroke="url(#shine)" stroke-width="13" stroke-linecap="round" opacity=".7"/>
+ <path d="M58 380 Q185 475 430 405" fill="none" stroke="#d7aaff" stroke-opacity=".3" stroke-width="20" filter="url(#glow)"/>
+ <g filter="url(#glow)" fill="none" stroke="#dcbaff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M185 112 v78 M185 112 l70 -24 v78" />
+  <ellipse cx="169" cy="197" rx="19" ry="14" fill="#c48aff" stroke="#f4e5ff"/>
+  <ellipse cx="238" cy="174" rx="19" ry="14" fill="#a75bff" stroke="#f4e5ff"/>
+ </g>
+ <text x="256" y="333" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="154" font-weight="800" letter-spacing="-13" fill="url(#letters)" stroke="#f5eaff" stroke-opacity=".9" stroke-width="3" paint-order="stroke">VM</text>
+ <path d="M75 366 C180 300 315 300 438 205" fill="none" stroke="#e7caff" stroke-opacity=".86" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M75 366 C180 300 315 300 438 205" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="428" cy="202" r="9" fill="#fff" filter="url(#glow)"/>
+ <path d="M395 95 l7 19 19 7 -19 7 -7 19 -7 -19 -19 -7 19 -7Z" fill="#fff" opacity=".85" filter="url(#glow)"/>
+</g>
+</svg>

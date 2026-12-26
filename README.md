@@ -1,21 +1,22 @@
 # VYRO Music
 
-A purple, modern music-discovery experience by VYRO. The project is being built as two connected parts:
+A purple music-discovery PWA by VYRO, designed around a unified search experience.
 
-- **Web app / PWA:** a responsive music-discovery interface.
-- **iOS companion app:** a native SwiftUI app with a WidgetKit home-screen widget and shared playback state.
+## Current web features
 
-## Current status
+- Responsive purple-glass interface.
+- Unified search results from the public iTunes Search API, including available 30-second previews and track metadata.
+- Quick search hand-offs to Spotify, SoundCloud, YouTube, Apple Music and Bandcamp.
+- Search history stored locally in the browser, with individual deletion and clear-all.
+- Favorites stored locally in the browser.
+- Explicit-version preference: when the catalogue exposes explicit metadata, explicit versions are ranked first.
+- PWA manifest and service worker.
 
-The first web foundation is in place:
+## Important provider limitations
 
-- Responsive VYRO purple-glass interface.
-- Search entry point for Spotify and SoundCloud.
-- Provider hand-off links for searches.
-- PWA manifest and basic service worker.
-- GitHub Actions web build workflow.
+The current web version does not scrape Spotify, SoundCloud, YouTube Music or Bandcamp. It uses official/public catalogue access where available and opens the provider's own search page for services that do not currently have configured API credentials.
 
-**Important:** provider hand-off search is the current first-stage implementation. It does not yet return a unified catalogue of track metadata or play Spotify/SoundCloud audio inside VYRO Music. Those integrations require supported provider access and must respect their API, authentication, and playback rules.
+Apple/iTunes preview clips are short previews, not full-track streaming. Availability and explicit-version metadata depend on the catalogue and region. Spotify playback and full SoundCloud catalogue playback require provider-approved API access and may have account, rights, and platform restrictions. No DRM bypassing or unauthorized scraping is used.
 
 ## Development
 
@@ -33,7 +34,8 @@ npm run preview
 ```text
 VYRO Music
 ├── Web / PWA
-│   ├── Search and discovery UI
+│   ├── Search and discovery
+│   ├── Local search history and favorites
 │   ├── Provider integrations
 │   └── Shared playback session bridge
 └── iOS companion
@@ -45,15 +47,7 @@ VYRO Music
 
 ## iOS widget notes
 
-The iOS widget will be built natively with WidgetKit. A PWA cannot install a native iOS home-screen widget by itself. WidgetKit also controls refresh and interaction behavior, so the design will use supported App Intents and system media controls rather than promise a permanently live, second-by-second player inside a small widget.
-
-## Provider integration
-
-Spotify and SoundCloud access will be implemented only through supported APIs, SDKs, or official playback/deep-link flows. Spotify playback availability depends on Spotify's platform rules and account requirements. SoundCloud playback depends on the track's permissions and available API access. No DRM bypassing or unauthorized scraping is part of this project.
-
-## Build automation
-
-The web workflow builds on GitHub Actions. The iOS workflow will use a macOS runner. An unsigned build can be useful for CI validation, but installing an iOS app on a physical iPhone requires an appropriate signing and distribution path.
+The iOS widget will be built natively with WidgetKit. A PWA cannot install a native iOS home-screen widget by itself. WidgetKit controls refresh and interaction behavior, so the design will use supported App Intents and system media controls rather than promise a permanently live, second-by-second player inside a small widget.
 
 ## Branding
 
