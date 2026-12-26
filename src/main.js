@@ -1,229 +1,56 @@
 import "./style.css";
-const form = document.querySelector("#search-form");
-const input = document.querySelector("#search-input");
-const explicitToggle = document.querySelector("#explicit-toggle");
-const results = document.querySelector("#results");
-const title = document.querySelector("#results-title");
-const eyebrow = document.querySelector("#section-eyebrow");
-const clearHistoryButton = document.querySelector("#clear-history");
-const sourceLinks = document.querySelector("#source-links");
-const historyCount = document.querySelector("#history-count");
-const favoritesCount = document.querySelector("#favorites-count");
-const tabs = [...document.querySelectorAll(".tab")];
-
-const STORAGE = { history: "vyro-music-history-v1", favorites: "vyro-music-favorites-v1" };
-const providers = [
-  { name: "Spotify", className: "spotify", url: q => `https://open.spotify.com/search/${encodeURIComponent(q)}` },
-  { name: "SoundCloud", className: "soundcloud", url: q => `https://soundcloud.com/search?q=${encodeURIComponent(q)}` },
-  { name: "YouTube", className: "youtube", url: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
-  { name: "Apple Music", className: "apple", url: q => `https://music.apple.com/search?term=${encodeURIComponent(q)}` },
-  { name: "Bandcamp", className: "bandcamp", url: q => `https://bandcamp.com/search?q=${encodeURIComponent(q)}` }
-];
-
-let currentView = "discover";
-let currentTracks = [];
-let activeAudio = null;
-
-function readStore(key) {
-  try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
-  catch { return []; }
+const $=s=>document.querySelector(s);
+const form=$("#search-form"),input=$("#search-input"),results=$("#results"),title=$("#results-title"),eyebrow=$("#section-eyebrow"),clearHistory=$("#clear-history"),sourceLinks=$("#source-links"),explicit=$("#explicit-toggle");
+const tabs=[...document.querySelectorAll("[data-view]")];
+const STORE={history:"vyro-music-history-v2",favorites:"vyro-music-favorites-v2"};
+const providers=[{name:"Spotify",kind:"spotify",url:q=>`https://open.spotify.com/search/${encodeURIComponent(q)}`},{name:"SoundCloud",kind:"soundcloud",url:q=>`https://soundcloud.com/search?q=${encodeURIComponent(q)}`},{name:"YouTube",kind:"youtube",url:q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`},{name:"Apple Music",kind:"apple",url:q=>`https://music.apple.com/search?term=${encodeURIComponent(q)}`},{name:"Bandcamp",kind:"bandcamp",url:q=>`https://bandcamp.com/search?q=${encodeURIComponent(q)}`}];
+let currentView="discover",currentTracks=[],audio=null,activeTrack=null,historyStack=[],historyIndex=-1;
+const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x:[]}catch{return[]}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function updateCounts(){$("#favorites-count").textContent=read(STORE.favorites).length}
+function setView(v){currentView=v;tabs.forEach(t=>t.classList.toggle("active",t.dataset.view===v))}
+function empty(h,p){results.className="empty-state";results.innerHTML=`<div class="empty-symbol">♫</div><h3>${esc(h)}</h3><p>${esc(p)}</p>`}
+function renderLinks(q=input.value.trim()||"new music"){sourceLinks.replaceChildren();providers.forEach(p=>{const a=document.createElement("a");a.className="platform-link";a.href=p.url(q);a.target="_blank";a.rel="noopener noreferrer";a.innerHTML=`<i class="platform-dot ${p.kind}"></i>${p.name} ↗`;sourceLinks.append(a)})}
+function favorite(t){return read(STORE.favorites).some(x=>x.trackId===t.trackId)}
+function toggleFavorite(t){const list=read(STORE.favorites),exists=favorite(t);write(STORE.favorites,exists?list.filter(x=>x.trackId!==t.trackId):[t,...list]);updateCounts();if(currentView==="favorites")renderFavorites();else renderTracks(currentTracks)}
+function stopAudio(){if(audio){audio.pause();audio=null}$("#play-toggle").textContent="▶"}
+function setPlayer(t){activeTrack=t;$("#player-title").textContent=t.trackName||"Unknown track";$("#player-artist").textContent=t.artistName||"Unknown artist";const art=t.artworkUrl100?.replace("100x100bb","300x300bb");$("#player-art").innerHTML=art?`<img src="${esc(art)}" alt="">`:"♫";$("#player-favorite").textContent=favorite(t)?"♥":"♡";$("#duration").textContent=fmt((t.trackTimeMillis||30000)/1000)}
+function fmt(s){if(!Number.isFinite(s))return"0:00";return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function playTrack(t){if(!t.previewUrl){setPlayer(t);$("#player-artist").textContent="Для этого трека нет доступного предпрослушивания.";return}if(audio&&activeTrack?.trackId===t.trackId&&!audio.paused){audio.pause();$("#play-toggle").textContent="▶";return}stopAudio();setPlayer(t);audio=new Audio(t.previewUrl);audio.volume=Number($("#volume").value);audio.addEventListener("timeupdate",()=>{if(!audio)return;$("#progress").value=audio.duration?audio.currentTime/audio.duration*100:0;$("#current-time").textContent=fmt(audio.currentTime);$("#duration").textContent=fmt(audio.duration||30)});audio.addEventListener("ended",()=>{$("#play-toggle").textContent="▶";$("#progress").value=0});audio.play().then(()=>$("#play-toggle").textContent="Ⅱ").catch(()=>{$("#play-toggle").textContent="▶";empty("Не удалось воспроизвести превью","Проверь подключение или открой трек на музыкальной платформе.")})}
+function renderTracks(tracks){currentTracks=tracks;if(!tracks.length){empty("Ничего не найдено","Попробуй другое название или открой поиск на одной из платформ.");return}results.className="track-list";results.replaceChildren();tracks.forEach(t=>{const card=document.createElement("article");card.className="track-card";const art=t.artworkUrl100?.replace("100x100bb","300x300bb")||"";card.innerHTML=`<img class="track-art" src="${esc(art)}" alt="" loading="lazy"><div class="track-info"><strong>${esc(t.trackName||"Unknown track")}</strong><span>${esc(t.artistName||"Unknown artist")}</span><small>${esc(t.collectionName||"Single")} · ${t.trackExplicitness==="explicit"?"Explicit":"Standard"}</small></div><button class="lyrics-button" type="button">Lyrics</button><button class="favorite-button ${favorite(t)?"saved":""}" type="button" aria-label="Избранное">${favorite(t)?"♥":"♡"}</button><button class="preview-button" type="button" aria-label="Слушать превью">▶</button>`;card.querySelector(".favorite-button").addEventListener("click",()=>toggleFavorite(t));card.querySelector(".preview-button").addEventListener("click",()=>playTrack(t));card.querySelector(".lyrics-button").addEventListener("click",()=>showLyrics(t));results.append(card)})}
+function normalizeAudius(t){const art=t.artwork||{};return{trackId:"audius:"+t.id,trackName:t.title||"Untitled",artistName:t.user?.name||"Audius artist",collectionName:t.album_title||"Audius",artworkUrl100:art["150x150"]||art["480x480"]||art["1000x1000"]||"",previewUrl:"https://api.audius.co/v1/tracks/"+encodeURIComponent(t.id)+"/stream?app_name=VYROMusic",trackTimeMillis:(t.duration||0)*1000,trackExplicitness:t.is_explicit?"explicit":"clean",source:"Audius",permalink:t.permalink? "https://audius.co"+t.permalink:"https://audius.co"}}
+function normalizeItunes(t){return{...t,source:"Apple Music",trackId:"itunes:"+t.trackId}}
+function mergeTracks(a,b){const seen=new Set(),out=[];for(const t of [...a,...b]){const key=((t.trackName||"")+" "+(t.artistName||"")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();if(!key||seen.has(key))continue;seen.add(key);out.push(t)}return out}
+async function fetchJson(url,timeout=14000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);const data=await r.json();if(data.error)throw Error(data.error.message||"API error");return data}finally{clearTimeout(timer)}}
+async function searchTracks(q){setView("discover");title.textContent="Результаты: "+q;eyebrow.textContent="ПОИСК ПО МУЗЫКАЛЬНЫМ КАТАЛОГАМ";clearHistory.classList.add("hidden");results.className="loading-state";results.innerHTML='<div class="loader"></div><p>Ищем в Apple Music и Audius…</p>';const h=read(STORE.history).filter(x=>x.query.toLowerCase()!==q.toLowerCase());h.unshift({query:q,date:Date.now()});write(STORE.history,h.slice(0,80));renderLinks(q);historyStack=historyStack.slice(0,historyIndex+1);historyStack.push(q);historyIndex++;
+const itunesUrl=new URL("https://itunes.apple.com/search");itunesUrl.search=new URLSearchParams({term:q,media:"music",entity:"song",limit:"30",country:"us"});
+const audiusUrl=new URL("https://api.audius.co/v1/tracks/search");audiusUrl.search=new URLSearchParams({query:q,limit:"30",app_name:"VYROMusic"});
+const [appleResult,audiusResult]=await Promise.allSettled([fetchJson(itunesUrl.href),fetchJson(audiusUrl.href)]);
+const appleTracks=appleResult.status==="fulfilled"?(appleResult.value.results||[]).map(normalizeItunes):[];
+const audiusTracks=audiusResult.status==="fulfilled"?(audiusResult.value.data||[]).map(normalizeAudius):[];
+let tracks=mergeTracks(audiusTracks,appleTracks);
+if(explicit.checked){const ex=tracks.filter(x=>x.trackExplicitness==="explicit");if(ex.length)tracks=ex.concat(tracks.filter(x=>x.trackExplicitness!=="explicit"))}
+if(!tracks.length){const errors=[appleResult,audiusResult].filter(x=>x.status==="rejected").map(x=>x.reason?.name==="AbortError"?"время ожидания истекло":x.reason?.message||"ошибка сети");empty("Не удалось получить результаты",errors.length?"Каталоги временно недоступны: "+errors.join("; ")+". Попробуй ещё раз.":"По такому запросу ничего не найдено.");const retry=document.createElement("button");retry.className="quiet-button";retry.textContent="Повторить поиск";retry.addEventListener("click",()=>searchTracks(q));results.append(retry);return}
+title.textContent="Результаты: “"+q+"”";
+renderTracks(tracks);
+if(appleResult.status==="rejected"||audiusResult.status==="rejected"){const note=document.createElement("p");note.className="search-note";note.textContent="Часть каталогов сейчас недоступна. Показаны результаты из работающих источников.";results.append(note)}
 }
-function writeStore(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-function getHistory() { return readStore(STORAGE.history); }
-function getFavorites() { return readStore(STORAGE.favorites); }
-function updateCounts() {
-  historyCount.textContent = getHistory().length;
-  favoritesCount.textContent = getFavorites().length;
-}
-function escapeText(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
-}
-function addHistory(query) {
-  const history = getHistory().filter(item => item.query.toLowerCase() !== query.toLowerCase());
-  history.unshift({ query, date: Date.now() });
-  writeStore(STORAGE.history, history.slice(0, 100));
-  updateCounts();
-}
-function renderSourceLinks(query = input.value.trim()) {
-  sourceLinks.replaceChildren();
-  for (const provider of providers) {
-    const link = document.createElement("a");
-    link.className = "source-link";
-    link.href = provider.url(query || "new music");
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.innerHTML = `<span class="source-dot ${provider.className}"></span><span>${provider.name}</span><span class="source-arrow">↗</span>`;
-    sourceLinks.append(link);
-  }
-}
-function showEmpty(heading, message) {
-  results.className = "empty-state";
-  results.innerHTML = `<div class="empty-orbit"><span>♫</span></div><h3>${escapeText(heading)}</h3><p>${escapeText(message)}</p>`;
-}
-function isFavorite(track) { return getFavorites().some(item => item.trackId === track.trackId); }
-function toggleFavorite(track) {
-  const favorites = getFavorites();
-  const exists = favorites.some(item => item.trackId === track.trackId);
-  writeStore(STORAGE.favorites, exists ? favorites.filter(item => item.trackId !== track.trackId) : [track, ...favorites]);
-  updateCounts();
-  if (currentView === "favorites") renderFavorites();
-  else renderTracks(currentTracks);
-}
-function stopActiveAudio() {
-  if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-}
-
-async function fetchLyrics(track) {
-  const title = track.trackName || "";
-  const artist = track.artistName || "";
-  const response = await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent(artist)}`);
-  if (!response.ok) throw new Error("Lyrics unavailable");
-  const data = await response.json();
-  if (!data.plainLyrics && !data.syncedLyrics) throw new Error("Lyrics unavailable");
-  return data;
-}
-function showLyrics(track) {
-  const modal = document.createElement("dialog");
-  modal.className = "lyrics-dialog";
-  modal.innerHTML = `<div class="lyrics-head"><div><span class="eyebrow">VYRO LYRICS</span><h2>${escapeText(track.trackName || "Lyrics")}</h2><p>${escapeText(track.artistName || "")}</p></div><button class="lyrics-close" type="button" aria-label="Close">×</button></div><div class="lyrics-content"><div class="loader"></div><p>Ищем текст песни…</p></div><small class="lyrics-source">Текст предоставляется внешним каталогом, если доступен.</small>`;
-  document.body.append(modal);
-  modal.querySelector(".lyrics-close").addEventListener("click", () => modal.close());
-  modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
-  modal.addEventListener("close", () => modal.remove(), { once: true });
-  modal.showModal();
-  fetchLyrics(track).then(data => {
-    const content = modal.querySelector(".lyrics-content");
-    content.className = "lyrics-content";
-    const text = data.plainLyrics || data.syncedLyrics?.replace(/^\[\d{2}:\d{2}\.\d{2,3}\]\s?/gm, "") || "";
-    const pre = document.createElement("pre");
-    pre.textContent = text;
-    content.replaceChildren(pre);
-    if (data.syncedLyrics) {
-      const note = document.createElement("p");
-      note.className = "lyrics-sync-note";
-      note.textContent = "Доступен синхронизированный текст. Построчная подсветка появится в следующей версии плеера.";
-      content.append(note);
-    }
-  }).catch(() => {
-    const content = modal.querySelector(".lyrics-content");
-    content.className = "lyrics-content lyrics-unavailable";
-    content.innerHTML = "<strong>Текст пока не найден</strong><p>Для этой записи каталог не предоставил текст. Попробуй оригинальную версию трека или другой вариант названия.</p>";
-  });
-}
-
-function renderTracks(tracks) {
-  currentTracks = tracks;
-  if (!tracks.length) {
-    showEmpty("Ничего не найдено", "Попробуй другое название или открой поиск в одном из музыкальных сервисов.");
-    return;
-  }
-  results.className = "track-list";
-  results.replaceChildren();
-  for (const track of tracks) {
-    const card = document.createElement("article");
-    card.className = "track-card";
-    const artwork = track.artworkUrl100 ? track.artworkUrl100.replace("100x100bb", "300x300bb") : "";
-    const explicit = track.trackExplicitness === "explicit";
-    card.innerHTML = `
-      <img class="track-art" src="${escapeText(artwork)}" alt="" loading="lazy" />
-      <div class="track-info"><strong>${escapeText(track.trackName || "Unknown track")}</strong><span>${escapeText(track.artistName || "Unknown artist")}</span><small>${escapeText(track.collectionName || "Single")} · ${explicit ? "Explicit" : "Standard"}</small></div>
-      <button class="lyrics-button" type="button" aria-label="Show lyrics">Lyrics</button><button class="favorite-button ${isFavorite(track) ? "saved" : ""}" type="button" aria-label="Toggle favorite">${isFavorite(track) ? "♥" : "♡"}</button>
-      ${track.previewUrl ? '<button class="preview-button" type="button">▶</button>' : '<a class="open-track" target="_blank" rel="noopener noreferrer">↗</a>'}
-    `;
-    const openLink = card.querySelector(".open-track");
-    if (openLink) openLink.href = track.trackViewUrl || track.collectionViewUrl || "#";
-    card.querySelector(".favorite-button").addEventListener("click", () => toggleFavorite(track));
-    card.querySelector(".lyrics-button").addEventListener("click", () => showLyrics(track));
-    const playButton = card.querySelector(".preview-button");
-    if (playButton) playButton.addEventListener("click", () => {
-      if (activeAudio?.src === track.previewUrl && !activeAudio.paused) { activeAudio.pause(); playButton.textContent = "▶"; return; }
-      stopActiveAudio();
-      document.querySelectorAll(".preview-button").forEach(button => button.textContent = "▶");
-      activeAudio = new Audio(track.previewUrl);
-      activeAudio.addEventListener("ended", () => { playButton.textContent = "▶"; activeAudio = null; });
-      activeAudio.play().then(() => { playButton.textContent = "Ⅱ"; }).catch(() => { playButton.textContent = "▶"; });
-    });
-    results.append(card);
-  }
-}
-async function searchTracks(query) {
-  currentView = "discover";
-  tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.view === "discover"));
-  title.textContent = `Результаты: “${query}”`;
-  eyebrow.textContent = "SEARCH RESULTS";
-  clearHistoryButton.classList.add("hidden");
-  results.className = "loading-state";
-  results.innerHTML = '<div class="loader"></div><p>Ищем треки в каталоге Apple Music…</p>';
-  addHistory(query);
-  renderSourceLinks(query);
-  const term = query;
-  try {
-    const url = new URL("https://itunes.apple.com/search");
-    url.search = new URLSearchParams({ term, media: "music", entity: "song", limit: "30", country: "us" });
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Music catalogue unavailable");
-    const data = await response.json();
-    let tracks = data.results || [];
-    if (explicitToggle.checked) {
-      const explicitTracks = tracks.filter(track => track.trackExplicitness === "explicit");
-      if (explicitTracks.length) tracks = explicitTracks.concat(tracks.filter(track => track.trackExplicitness !== "explicit"));
-    }
-    title.textContent = `Результаты: “${query}”`;
-    renderTracks(tracks);
-  } catch {
-    showEmpty("Не удалось загрузить каталог", "Проверь подключение и попробуй ещё раз. Поиск по Spotify, SoundCloud и другим площадкам доступен ниже.");
-  }
-}
-function renderHistory() {
-  const history = getHistory();
-  currentView = "history";
-  title.textContent = "История поиска";
-  eyebrow.textContent = "YOUR RECENT SEARCHES";
-  clearHistoryButton.classList.toggle("hidden", history.length === 0);
-  if (!history.length) { showEmpty("История пока пуста", "Твои поисковые запросы будут появляться здесь."); return; }
-  results.className = "history-list";
-  results.replaceChildren();
-  history.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "history-item";
-    row.innerHTML = `<button class="history-query" type="button"><span>◷</span><span>${escapeText(item.query)}</span></button><button class="remove-history" type="button" aria-label="Delete search">×</button>`;
-    row.querySelector(".history-query").addEventListener("click", () => { input.value = item.query; searchTracks(item.query); });
-    row.querySelector(".remove-history").addEventListener("click", () => {
-      writeStore(STORAGE.history, getHistory().filter(entry => entry.date !== item.date));
-      updateCounts(); renderHistory();
-    });
-    results.append(row);
-  });
-}
-function renderFavorites() {
-  const favorites = getFavorites();
-  currentView = "favorites";
-  title.textContent = "Избранное";
-  eyebrow.textContent = "YOUR SAVED TRACKS";
-  clearHistoryButton.classList.add("hidden");
-  if (!favorites.length) { showEmpty("Пока ничего нет", "Нажимай ♡ у понравившихся треков, чтобы сохранить их здесь."); return; }
-  renderTracks(favorites);
-}
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  const query = input.value.trim();
-  if (query) searchTracks(query);
-});
-tabs.forEach(tab => tab.addEventListener("click", () => {
-  tabs.forEach(item => item.classList.toggle("active", item === tab));
-  if (tab.dataset.view === "history") renderHistory();
-  else if (tab.dataset.view === "favorites") renderFavorites();
-  else { currentView = "discover"; title.textContent = "Готов к поиску"; eyebrow.textContent = "YOUR DISCOVERY SPACE"; clearHistoryButton.classList.add("hidden"); showEmpty("Твоя следующая любимая песня начинается здесь.", "Введи название трека или имя исполнителя."); }
-}));
-clearHistoryButton.addEventListener("click", () => {
-  writeStore(STORAGE.history, []);
-  updateCounts();
-  renderHistory();
-});
-input.addEventListener("input", () => renderSourceLinks(input.value.trim()));
-renderSourceLinks();
-updateCounts();
-
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
-}
+function renderHistory(){setView("history");title.textContent="Недавно искали";eyebrow.textContent="ТВОЯ ИСТОРИЯ";const h=read(STORE.history);clearHistory.classList.toggle("hidden",!h.length);if(!h.length){empty("История пока пуста","Твои поисковые запросы появятся здесь.");return}results.className="history-list";results.replaceChildren();h.forEach(item=>{const row=document.createElement("div");row.className="history-item";row.innerHTML=`<button class="history-query"><span>◷</span><span>${esc(item.query)}</span></button><button class="remove-history">×</button>`;row.querySelector(".history-query").addEventListener("click",()=>{input.value=item.query;searchTracks(item.query)});row.querySelector(".remove-history").addEventListener("click",()=>{write(STORE.history,read(STORE.history).filter(x=>x.date!==item.date));renderHistory()});results.append(row)})}
+function renderFavorites(){setView("favorites");title.textContent="Избранное";eyebrow.textContent="ТВОЯ КОЛЛЕКЦИЯ";clearHistory.classList.add("hidden");renderTracks(read(STORE.favorites))}
+async function showLyrics(t){const d=document.createElement("dialog");d.className="modal glass";d.innerHTML=`<button class="modal-close">×</button><span class="eyebrow">VYRO LYRICS</span><h2>${esc(t.trackName)}</h2><p>${esc(t.artistName)}</p><div class="lyrics-body">Ищем текст песни…</div>`;document.body.append(d);d.querySelector("button").onclick=()=>d.close();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();try{const r=await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(t.trackName||"")}&artist_name=${encodeURIComponent(t.artistName||"")}`);if(!r.ok)throw Error();const x=await r.json();d.querySelector(".lyrics-body").textContent=x.plainLyrics||x.syncedLyrics?.replace(/^\[\d{2}:\d{2}\.\d{2,3}\]\s?/gm,"")||"Текст не найден"}catch{d.querySelector(".lyrics-body").textContent="Текст для этой записи пока не найден."}}
+form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(q)searchTracks(q)});
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>b.dataset.view==="history"?renderHistory():b.dataset.view==="favorites"?renderFavorites():(setView("discover"),title.textContent="Открой для себя музыку",eyebrow.textContent="ТВОЯ МУЗЫКАЛЬНАЯ ВСЕЛЕННАЯ",clearHistory.classList.add("hidden"),empty("С чего начнём?","Введи название песни или имя исполнителя в поиск выше."))));
+document.querySelector("[data-focus-search]").addEventListener("click",()=>input.focus());
+$("#clear-history").addEventListener("click",()=>{write(STORE.history,[]);renderHistory()});
+input.addEventListener("input",()=>renderLinks(input.value.trim()));
+$("#play-toggle").addEventListener("click",()=>{if(!audio){if(activeTrack)playTrack(activeTrack);return}if(audio.paused){audio.play().then(()=>$("#play-toggle").textContent="Ⅱ")}else{audio.pause();$("#play-toggle").textContent="▶"}});
+$("#progress").addEventListener("input",e=>{if(audio?.duration)audio.currentTime=audio.duration*Number(e.target.value)/100});
+$("#volume").addEventListener("input",e=>{if(audio)audio.volume=Number(e.target.value)});
+$("#player-favorite").addEventListener("click",()=>{if(activeTrack)toggleFavorite(activeTrack)});
+function playRelativeTrack(step){const i=currentTracks.findIndex(t=>t.trackId===activeTrack?.trackId);const next=i<0?(step>0?0:currentTracks.length-1):i+step;if(currentTracks.length)playTrack(currentTracks[(next+currentTracks.length)%currentTracks.length])}
+$("#previous-track").addEventListener("click",()=>playRelativeTrack(-1));$("#next-track").addEventListener("click",()=>playRelativeTrack(1));
+$("#back-button").addEventListener("click",()=>{if(historyIndex>0){historyIndex--;input.value=historyStack[historyIndex];searchTracks(input.value)}});
+$("#forward-button").addEventListener("click",()=>{if(historyIndex<historyStack.length-1){historyIndex++;input.value=historyStack[historyIndex];searchTracks(input.value)}});
+renderLinks();updateCounts();
+if("serviceWorker"in navigator&&import.meta.env.PROD)window.addEventListener("load",()=>navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>{}));
