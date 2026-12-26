@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090a12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="VYRO Music — музыка в стеклянном интерфейсе." />
+  <meta name="description" content="VYRO Music — бесплатный музыкальный поиск и плеер." />
   <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icon-180.png" />
   <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
@@ -26,21 +26,12 @@
       <span class="nav-caption">ТВОЯ МУЗЫКА</span>
       <button class="nav-item" data-view="favorites"><span class="nav-icon heart">♡</span>Избранное <span id="favorites-count" class="nav-count">0</span></button>
     </div>
-    <div class="sidebar-bottom">
-      <div class="mini-premium">
-        <span class="premium-orb">✦</span>
-        <strong>VYRO Premium</strong>
-        <p>Больше возможностей. Больше музыки.</p>
-        <button id="sidebar-premium" class="small-premium">Открыть Premium</button>
-      </div>
-      <span class="sidebar-note">YOUR SOUND. YOUR SPACE.</span>
-    </div>
   </aside>
 
   <main class="main-content">
     <header class="topbar">
       <div class="history-arrows"><button aria-label="Назад" id="back-button">‹</button><button aria-label="Вперёд" id="forward-button">›</button></div>
-      <div class="topbar-actions"><span class="online-dot"></span><span class="online-label">ТВОЯ МУЗЫКА, ТВОИ ПРАВИЛА</span><button id="premium-button" class="premium-pill"><span>✦</span> Premium</button></div>
+      <div class="topbar-actions"><span class="online-dot"></span><span class="online-label">МУЗЫКА БЕСПЛАТНО ДЛЯ ВСЕХ</span></div>
     </header>
 
     <section class="welcome">
@@ -72,16 +63,7 @@
   <div class="player-extra"><span class="volume-icon">◖</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Громкость"/></div>
 </div>
 
-<dialog id="premium-dialog" class="modal glass">
-  <button class="modal-close" data-close-modal aria-label="Закрыть">×</button>
-  <div class="modal-icon">✦</div><span class="eyebrow">UNLOCK THE FULL EXPERIENCE</span><h2>VYRO <span>Premium</span></h2>
-  <p class="modal-lead">Шесть месяцев музыки без границ возможностей.</p>
-  <div class="price-card"><div><span class="price-label">СТОИМОСТЬ</span><strong>25 <span>⭐</span></strong></div><span class="duration-label">6 МЕСЯЦЕВ<br/>ДОСТУПА</span></div>
-  <ul class="premium-benefits"><li>✦ Расширенные функции VYRO Music</li><li>✦ Дополнительные темы и оформление</li><li>✦ Доступ к Premium-возможностям плеера</li></ul>
-  <a id="telegram-payment" class="telegram-button" href="https://t.me/The_ugly_smile" target="_blank" rel="noopener noreferrer">Перейти к оплате в Telegram <span>↗</span></a>
-  <div class="redeem-area"><label for="premium-code">Уже получил код активации?</label><div class="redeem-row"><input id="premium-code" type="text" placeholder="Введи свой код" autocomplete="off"/><button id="redeem-button" type="button">Активировать</button></div><p id="redeem-message" role="status">Код выдаётся после проверки оплаты администратором.</p></div>
-  <small class="payment-note">После оплаты отправь подтверждение администратору и получи персональный код.</small>
-</dialog>
+
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
