@@ -1,4 +1,4 @@
-const CACHE_NAME = "vyro-music-pwa-v5";
+const CACHE_NAME = "vyro-music-pwa-v6";
 const BASE_URL = new URL("./", self.registration.scope);
 const APP_SHELL = [
   new URL("./", BASE_URL).href,
